@@ -8,10 +8,10 @@ import (
 
 type URL struct {
 	gorm.Model
-	ID          uint   `gorm:"primarykey"`
-	URL         string `gorm:"not null"`
-	ShortCode   string `gorm:"unique;not null"`
-	AccessCount int64  `gorm:"default:0"`
+	ID          uint   `Gorm:"primary"`
+	URL         string `Gorm:"not null"`
+	ShortCode   string `Gorm:"unique;not null"`
+	AccessCount int64  `Gorm:"default:0"`
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }
