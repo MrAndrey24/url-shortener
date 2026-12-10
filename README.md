@@ -9,7 +9,7 @@ This project is based on the roadmap.sh [URL Shortening Service](https://roadmap
 
 - Shorten URLs: Generate unique short codes for long URLs.
 
-- Redirection: efficient redirection from short code to original URL.
+- URL lookup: Retrieve the saved destination and details using its short code.
 
 - Update/Delete: Manage existing shortened URLs (Update original destination or Delete entry).
 
@@ -40,7 +40,7 @@ This project follows the Standard Go Project Layout to maintain clean code organ
 ```bash
 url-shortener/
 ├── cmd/
-│   └── main.go                  # 🚀 Single entry point (DI wiring & server startup)
+│   └── root.go                  # 🚀 Single entry point (DI wiring & server startup)
 ├── internal/
 │   ├── domain/                      # Core business entities
 │   │   └── url.go
@@ -60,6 +60,7 @@ url-shortener/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── go.mod
+├── main.go
 └── go.sum
 ```
     
@@ -101,6 +102,8 @@ docker-compose up --build
 ## API Reference
 Based on the [roadmap.sh](https://roadmap.sh/projects/url-shortening-service) specification, the following endpoints are available:
 
+The server registers these endpoints under `/api/v1/shorter` and listens on port `8080` (`http://localhost:8080` when run locally).
+
 
 ## Endpoints Summary
 
@@ -141,7 +144,7 @@ POST /api/v1/shorter
 {
   "id": 1,
   "url": "https://www.example.com/very/long/url/path",
-  "shortCode": "aB3k9X",
+  "shortCode": "abcdef",
   "createdAt": "2026-09-11T09:24:41Z",
   "updatedAt": "2026-09-11T09:24:41Z"
 }
@@ -167,7 +170,7 @@ GET /api/v1/shorter/:code
 {
   "id": 1,
   "url": "https://www.example.com/very/long/url/path",
-  "shortCode": "aB3k9X",
+  "shortCode": "abcdef",
   "createdAt": "2026-09-11T09:24:41Z",
   "updatedAt": "2026-09-11T09:24:41Z"
 }
@@ -176,7 +179,7 @@ GET /api/v1/shorter/:code
 #### Response (`404 Not Found`)
 ```json
 {
-  "error": "Short code not found"
+  "error": "ShortCode not found"
 }
 ```
 
@@ -210,11 +213,7 @@ PUT /api/v1/shorter/:code
 #### Response (`200 OK`)
 ```json
 {
-  "id": 1,
-  "url": "https://www.example.com/updated/new/destination",
-  "shortCode": "aB3k9X",
-  "createdAt": "2026-09-11T09:24:41Z",
-  "updatedAt": "2026-09-11T09:24:50Z"
+  "url": "https://www.example.com/updated/new/destination"
 }
 ```
 
@@ -222,7 +221,7 @@ PUT /api/v1/shorter/:code
 
 ### 4. Get Short URL Stats
 
-Retrieves access statistics and usage metrics for a short URL.
+Retrieves access statistics and URL details for a short URL. Both this endpoint and the URL lookup endpoint increment the `accessCount`.
 
 ```http
 GET /api/v1/shorter/:code/stats
@@ -238,7 +237,7 @@ GET /api/v1/shorter/:code/stats
 {
   "id": 1,
   "url": "https://www.example.com/very/long/url/path",
-  "shortCode": "aB3k9X",
+  "shortCode": "abcdef",
   "accessCount": 42,
   "createdAt": "2026-09-11T09:24:41Z",
   "updatedAt": "2026-09-11T09:24:41Z"
@@ -260,6 +259,10 @@ DELETE /api/v1/shorter/:code
 | :--- | :--- | :--- |
 | `code` | `string` | **Required**. The unique short code to delete |
 
-#### Response (`204 No Content`)
-*(No response body)*
+#### Response (`200 OK`)
+```json
+{
+  "message": "URL deleted "
+}
+```
 
